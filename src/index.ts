@@ -18,17 +18,9 @@ app.message('aur', async({ message, say }) => {
     }
 });
 
-app.message('help', async({ message, client }) => {
-    if (message.subtype || !message.user) return;
-
-    try{
-        await client.chat.postEphemeral({
-            channel: message.channel,
-            user: message.user,
-            text: "what do you need help with? there's no commands yet. oops"
-        });
-    }
-    catch(error){ app.logger.info("I failed sending a whisper :["); }
+app.command('/help', async({ command, ack, respond }) => {
+    await ack();
+    await respond(`what do you need help with? there's no commands yet. oops`);
 });
 
 app.event("member_joined_channel", async({ event, say }) => {
