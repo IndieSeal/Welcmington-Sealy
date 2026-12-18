@@ -12,6 +12,12 @@ const app = new App({
     deferInitialization: true,
 });
 
+app.message('aur', async({ message, say }) => {
+    if(message.subtype === undefined || message.subtype === 'thread_broadcast' || message.subtype === 'file_share'){
+        await say(`Aur aur aur!! I'm a seal too :sealparrot:`);
+    }
+});
+
 app.event("member_joined_channel", async({ event, say }) => {
     if(event.channel !== process.env.CHANNEL_ID) return;
 
