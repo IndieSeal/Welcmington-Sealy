@@ -7,5 +7,6 @@ This is a bot that welcomes you into my own personal channel, it has the followi
 Currently hosted on Vercel!
 
 <br>
+
 **Demo:** https://hackclub.enterprise.slack.com/archives/C0CTTRK5Q7L
 Made with Typescript using the following [guide](https://advent.hackclub.com/app/mission/4/#guide-8).
