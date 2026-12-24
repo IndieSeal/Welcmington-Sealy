@@ -2,7 +2,7 @@ import { App } from "@slack/bolt";
 import { config } from "dotenv";
 import { VercelReceiver } from "@vercel/slack-bolt";
 import { initializeApp } from "firebase/app"
-import { getDatabase, ref } from "firebase/database";
+import { getDatabase, ref, push } from "firebase/database";
 
 const firebaseConfig = {
   apiKey: "AIzaSyADpTKpcxNMXiJk2h-bSVx95qyDJcEfc3Q",
@@ -40,7 +40,6 @@ app.command('/help', async({ command, ack, respond }) => {
 
 app.command('/placegift', async({ command, ack, respond }) => {
     await ack();
-    const senderName = command.user_name;
 
     // Got the matches and strip quotes from AI, as I'm unsure on how to properly separate the properties
     const matches = command.text.match(/(?:[^\s"'\u201C\u201D\u2018\u2019]+|["\u201C][^"\u201D]*["\u201D]|['\u2018][^'\u2019]*['\u2019])+/g);
@@ -54,16 +53,34 @@ app.command('/placegift', async({ command, ack, respond }) => {
     }
     const stripQuotes = (str: string) => str.replace(/^["'\u201C\u2018]|["'\u201D\u2019]$/g, "");
 
+    const senderName = `From Slack: ${command.user_name}`;
     const description = stripQuotes(matches[0]);
+    const picture = 'gift1.png';
     const xValue = Math.max(0, Math.min(100, Number(matches[1])));
     const yValue = Math.max(0, Math.min(100, Number(matches[2])));
+    if(Number.isNaN(xValue) || Number.isNaN(yValue)){
+        await respond(`One of the two numbers you entered are not numbers, or it isn't a valid number?`);
+        return;
+    }
 
-    await respond(`
-        Test of username: From Slack: ${senderName},
-        Test of description = ${description}
-        Test of X = ${xValue},
-        Test of Y = ${yValue}
-    `);
+    const gift = {
+        name: senderName,
+        message: description,
+        picture: picture,
+        x: xValue,
+        y: yValue
+    }
+
+    try{
+        await push(notebook, gift);
+        await respond(`Submitted gift succesfully, go find it in: https://indieseal.github.io/Share-a-refrigerator/`);
+    }
+    catch(error){
+        await respond(`
+            Apparently, there was a Firebase error,
+            I'd appreciate it if you could let me know :D. Error: ${error}
+        `);
+    }
 });
 
 app.command('/placegift-random', async({ command, ack, respond }) => {
