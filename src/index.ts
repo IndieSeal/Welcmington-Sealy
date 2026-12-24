@@ -53,7 +53,7 @@ app.command('/placegift', async({ command, ack, respond }) => {
     }
     const stripQuotes = (str: string) => str.replace(/^["'\u201C\u2018]|["'\u201D\u2019]$/g, "");
 
-    const senderName = `From Slack: ${command.user_name}`;
+    const senderName = `Slack: ${command.user_name}`;
     const description = stripQuotes(matches[0]);
     const picture = 'gift1.png';
     const xValue = Math.max(0, Math.min(100, Number(matches[1])));
@@ -85,8 +85,43 @@ app.command('/placegift', async({ command, ack, respond }) => {
 
 app.command('/placegift-random', async({ command, ack, respond }) => {
     await ack();
-    await respond(`Command was formatted incorrectly, try this:
-        /placegift-random <"Gift description">`);
+
+    // Got the matches and strip quotes from AI, as I'm unsure on how to properly separate the properties
+    const matches = command.text.match(/(?:[^\s"'\u201C\u201D\u2018\u2019]+|["\u201C][^"\u201D]*["\u201D]|['\u2018][^'\u2019]*['\u2019])+/g);
+
+    if (!matches || matches.length < 1){
+        await respond(`
+            Command was formatted incorrectly, try this:
+            /placegift-random <"Gift description">
+        `);
+        return;
+    }
+    const stripQuotes = (str: string) => str.replace(/^["'\u201C\u2018]|["'\u201D\u2019]$/g, "");
+
+    const senderName = `Slack: ${command.user_name}`;
+    const description = stripQuotes(matches[0]);
+    const picture = 'gift1.png';
+    const xValue = Math.random() * 100;
+    const yValue = Math.random() * 100;
+
+    const gift = {
+        name: senderName,
+        message: description,
+        picture: picture,
+        x: xValue,
+        y: yValue
+    }
+
+    try{
+        await push(notebook, gift);
+        await respond(`Submitted gift succesfully, go find it in: https://indieseal.github.io/Share-a-refrigerator/`);
+    }
+    catch(error){
+        await respond(`
+            Apparently, there was a Firebase error,
+            I'd appreciate it if you could let me know :D. Error: ${error}
+        `);
+    }
 });
 
 app.event("member_joined_channel", async({ event, say }) => {
