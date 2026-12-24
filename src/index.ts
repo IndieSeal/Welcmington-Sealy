@@ -44,10 +44,10 @@ app.command('/placegift', async({ command, ack, respond }) => {
     // Got the matches and strip quotes from AI, as I'm unsure on how to properly separate the properties
     const matches = command.text.match(/(?:[^\s"'\u201C\u201D\u2018\u2019]+|["\u201C][^"\u201D]*["\u201D]|['\u2018][^'\u2019]*['\u2019])+/g);
 
-    if (!matches || matches.length < 3){
+    if (!matches || matches.length < 4){
         await respond(`
             Command was formatted incorrectly, try this:
-            /placegift <"Gift description"> <0-100> <0-100>
+            /placegift <"Gift description"> <1-6> <0-100> <0-100>
         `);
         return;
     }
@@ -55,9 +55,12 @@ app.command('/placegift', async({ command, ack, respond }) => {
 
     const senderName = `Slack: ${command.user_name}`;
     const description = stripQuotes(matches[0]);
-    const picture = 'gift1.png';
-    const xValue = Math.max(0, Math.min(100, Number(matches[1])));
-    const yValue = Math.max(0, Math.min(100, Number(matches[2])));
+    
+    const pictureId = Math.max(1, Math.min(6, Number(matches[1])));
+    const picture = `gift${pictureId}.png`;
+
+    const xValue = Math.max(0, Math.min(100, Number(matches[2])));
+    const yValue = Math.max(0, Math.min(100, Number(matches[3])));
     if(Number.isNaN(xValue) || Number.isNaN(yValue)){
         await respond(`One of the two numbers you entered are not numbers, or it isn't a valid number?`);
         return;
@@ -98,9 +101,11 @@ app.command('/placegift-random', async({ command, ack, respond }) => {
     }
     const stripQuotes = (str: string) => str.replace(/^["'\u201C\u2018]|["'\u201D\u2019]$/g, "");
 
+    const randomPicture = Math.floor(Math.random() * 6) + 1
+
     const senderName = `Slack: ${command.user_name}`;
     const description = stripQuotes(matches[0]);
-    const picture = 'gift1.png';
+    const picture = `gift${randomPicture}.png`;
     const xValue = Math.random() * 100;
     const yValue = Math.random() * 100;
 
