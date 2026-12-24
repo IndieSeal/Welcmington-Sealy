@@ -1,6 +1,21 @@
 import { App } from "@slack/bolt";
 import { config } from "dotenv";
 import { VercelReceiver } from "@vercel/slack-bolt";
+import { initializeApp } from "firebase/app"
+import { getDatabase, ref } from "firebase/database";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyADpTKpcxNMXiJk2h-bSVx95qyDJcEfc3Q",
+  authDomain: "share-a-fridge.firebaseapp.com",
+  databaseURL: "https://share-a-fridge-default-rtdb.firebaseio.com",
+  projectId: "share-a-fridge",
+  storageBucket: "share-a-fridge.firebasestorage.app",
+  messagingSenderId: "89354169480",
+  appId: "1:89354169480:web:514926c9c62d6ba0bf833d"
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const firebaseDb = getDatabase(firebaseApp);
+const notebook = ref(firebaseDb, "gifts");
 
 config();
 const receiver = new VercelReceiver();
@@ -21,6 +36,12 @@ app.message(/aur/i, async({ message, say }) => {
 app.command('/help', async({ command, ack, respond }) => {
     await ack();
     await respond(`what do you need help with? there's no commands yet. oops`);
+});
+
+app.command('/placegift-random', async({ command, ack, respond }) => {
+    await ack();
+    await respond(`Command was formatted incorrectly, try this:
+        /placegift-random "My Name" "Gift description"`);
 });
 
 app.event("member_joined_channel", async({ event, say }) => {
