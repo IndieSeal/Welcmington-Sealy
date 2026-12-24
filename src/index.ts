@@ -38,10 +38,9 @@ app.command('/help', async({ command, ack, respond }) => {
     await respond(`what do you need help with? there's no commands yet. oops`);
 });
 
-app.command('/placegift', async({ command, ack, respond, client }) => {
+app.command('/placegift', async({ command, ack, respond }) => {
     await ack();
-    const userInfo = await client.users.info({ user: command.user_id });
-    const senderName = userInfo.user?.profile?.display_name || command.user_name;
+    const senderName = command.user_name;
 
     await respond(`Command was formatted incorrectly, try this:
         /placegift <"Gift description"> <0-100> <0-100>
