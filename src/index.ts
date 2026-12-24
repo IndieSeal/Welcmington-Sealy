@@ -53,6 +53,7 @@ app.command('/placegift', async({ command, ack, respond }) => {
         await respond(`
             Command was formatted incorrectly, try this:
             /placegift <"Gift description"> <1-6> <0-100> <0-100>
+            ex: /placegift "My gift description" 3 30 75
         `);
         return;
     }
@@ -101,6 +102,7 @@ app.command('/placegift-random', async({ command, ack, respond }) => {
         await respond(`
             Command was formatted incorrectly, try this:
             /placegift-random <"Gift description">
+            ex: /placegift-random "My gift description"
         `);
         return;
     }
